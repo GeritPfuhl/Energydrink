@@ -1,1 +1,7 @@
 This repository provides the files and scripts accompanying the manuscript Eriksen et al. "Caffeine changes what effort is worth, not how well it is deployed: a dissociation between effort valuation and performance"
+
+the csv files contain preprocessed data (Heart Rate Variability, Stroop, Drink survey)
+
+the merged_Dat.rds contains the conditions and collated data, see script for additional information
+
+the ntlx7.rds contains the NASA task load index data
