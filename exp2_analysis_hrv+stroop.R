@@ -27,11 +27,15 @@
 #          4.9 Stroop: model selection and models (supplementary)
 #          4.10 Stroop interference and forced 5-back d'
 #          4.11 Heart rate and HRV (exploratory; subset of participants)
+#          4.12 Training-phase d' per n-back level, by session (supplementary)
+#          4.13 Points won adjusted for the AIP (supplementary)
 #  STEP 5  Figures
 #          Figure 2-4 (combined): violin plots by session
 #          Figure 5: NASA-TLX and Johnson-Neyman
 #          Supplementary figure: told versus believed
 #          Supplementary figure: Stroop interference vs forced 5-back d'
+#          Manuscript violin figures (AIP, win amount, d'), style of the original
+#          Python figures, n = 80
 #
 # -----------------------------------------------------------------------------
 #  INPUT FILES (all in the working directory)
@@ -61,7 +65,7 @@
 #    output/   analysis dataset and all result tables (.csv)
 #    figures/  all figures (.png)
 #
-#  PACKAGES  lme4, lmerTest, ggplot2, patchwork  (ragg optional, for PNGs)
+#  PACKAGES  lme4, lmerTest, ggplot2, patchwork, systemfonts  (ragg optional, for PNGs)
 #            Tested with lme4 2.0-6, lmerTest 3.2-1, ggplot2 4.0.3, patchwork 1.3.2
 #            (versions are printed at the end of the run)
 #
@@ -546,7 +550,7 @@ write.csv(sens, file.path(OUT_DIR, "sensitivity_analyses.csv"), row.names = FALS
 # interaction. The Johnson-Neyman boundaries are the roots of
 # (b1 + b3 m)^2 = t^2 (V11 + 2 m V13 + m^2 V33).
 # 3411 has no NASA-TLX for session 2 (161 sessions).
-say("4.7  Johnson-Neyman: caffeine effect across rated effort (Figure X)")
+say("4.7  Johnson-Neyman: caffeine effect across rated effort (Figure 5)")
 dat$drug_n    <- as.integer(dat$drug == "caffeine")
 dat$belief_c  <- as.integer(dat$belief == "caffeine") - 0.5
 dat$session_c <- ifelse(dat$session == "session2", 0.5, -0.5)
@@ -741,6 +745,73 @@ write.csv(merge(do.call(rbind, hrv_bf), do.call(rbind, hrv_paired), by = "outcom
           file.path(OUT_DIR, "hrv_bayes_and_paired.csv"), row.names = FALSE)
 write.csv(do.call(rbind, hrv_beh), file.path(OUT_DIR, "hrv_vs_cogED.csv"), row.names = FALSE)
 
+# ---- 4.12 Training-phase d' per n-back level (supplementary) -------------------
+# Training precedes the choice phase (and therefore the forced 5-back). d' per
+# level as computed by Inquisit (rates of 0 or 1 -> z = -6 / +6, so values near or
+# above 8 mean error-free performance).
+# (a) descriptives per level, by session and drink received;
+# (b) main model per level (drug * belief + session + NFC), as for Tables 2-4.
+say("4.12  Training-phase d' per n-back level")
+train_vars <- c(`2-back` = "train_dprime_N2", `3-back` = "train_dprime_N3", `4-back` = "train_dprime_N4",
+                `5-back` = "train_dprime_N5", `6-back` = "train_dprime_N6", `Mean 2-6` = "train_dprime_mean")
+tr_desc <- do.call(rbind, lapply(names(train_vars), function(lv) {
+  v <- train_vars[[lv]]
+  do.call(rbind, lapply(c("session1", "session2"), function(s) {
+    g <- dat[dat$session == s & !is.na(dat[[v]]), ]
+    cell <- function(x) c(n = length(x), M = mean(x), SD = sd(x), Mdn = median(x),
+                          pct_errorfree = 100 * mean(x >= 6))
+    a <- cell(g[[v]]); dc <- cell(g[[v]][g$drug == "decaf"]); cf <- cell(g[[v]][g$drug == "caffeine"])
+    data.frame(level = lv, session = s,
+               n = a[["n"]], M = a[["M"]], SD = a[["SD"]], Mdn = a[["Mdn"]], pct_dprime_ge6 = a[["pct_errorfree"]],
+               decaf_n = dc[["n"]], decaf_M = dc[["M"]], decaf_SD = dc[["SD"]],
+               caffeine_n = cf[["n"]], caffeine_M = cf[["M"]], caffeine_SD = cf[["SD"]])
+  }))
+}))
+print(r3(tr_desc), row.names = FALSE)
+write.csv(tr_desc, file.path(OUT_DIR, "training_dprime_by_session.csv"), row.names = FALSE)
+tr_mod <- do.call(rbind, lapply(names(train_vars), function(lv) {
+  tab <- fit_main(dat, train_vars[[lv]]); inf <- attr(tab, "info")
+  cbind(level = lv, tab, n_participants = inf$n_participants, n_sessions = inf$n_sessions,
+        caffeine_told_caffeine_b = inf$caffeine_told_caffeine_b,
+        caffeine_told_caffeine_p = inf$caffeine_told_caffeine_p)
+}))
+key_tr <- subset(tr_mod, term %in% c("Drug", "Belief", "Drug x belief", "Session"))
+key_tr$cell <- sprintf("%5.2f (%s)", key_tr$b, fmt_p(key_tr$p))
+print(reshape(key_tr[, c("level", "term", "cell")], idvar = "level", timevar = "term", direction = "wide"),
+      row.names = FALSE)
+write.csv(tr_mod, file.path(OUT_DIR, "training_dprime_models.csv"), row.names = FALSE)
+
+# ---- 4.13 Points won adjusted for the AIP (supplementary) ----------------------
+# Is the caffeine effect on points won (effort expended) more than its effect on
+# effort valuation? Main model for points won with the session's AIP added.
+say("4.13  Points won adjusted for the average indifference point")
+r_aip_win <- c(session = cor(dat$AIP, dat$winAmountTotal))
+pm_aw <- aggregate(cbind(AIP, winAmountTotal) ~ ID, dat, mean)
+r_aip_win["between"] <- cor(pm_aw$AIP, pm_aw$winAmountTotal)
+two_aw <- dat[ave(rep(1, nrow(dat)), dat$ID, FUN = length) == 2, ]
+rm_aw  <- lm(winAmountTotal ~ droplevels(ID) + AIP, two_aw)
+t_aw   <- summary(rm_aw)$coefficients["AIP", "t value"]
+r_aip_win["within"] <- sign(t_aw) * sqrt(t_aw^2 / (t_aw^2 + rm_aw$df.residual))
+cat(sprintf("Correlation AIP - points won: sessions r = %.2f; between participants r = %.2f; within participants r_rm = %.2f\n",
+            r_aip_win[["session"]], r_aip_win[["between"]], r_aip_win[["within"]]))
+win_unadj <- fit_main(dat, "winAmountTotal")
+win_adj   <- fit_main(dat, "winAmountTotal", covars = "+ session + NFC_sum + AIP")
+info_adj  <- attr(win_adj, "info")
+co_aip <- summary(lmer(f_main("winAmountTotal", "+ session + NFC_sum + AIP"), dat, REML = FALSE))$coefficients["AIP", ]
+win_adj <- rbind(win_adj, data.frame(term = "AIP", b = co_aip[[1]], SE = co_aip[[2]], df = co_aip[[3]],
+                                     t = co_aip[[4]], p = co_aip[[5]]))
+attr(win_adj, "info") <- info_adj
+cat("\nPoints won, main model (Table 3):\n"); print(r3(win_unadj), row.names = FALSE)
+cat("\nPoints won, main model + AIP:\n");     print(r3(win_adj), row.names = FALSE)
+cat(sprintf("Caffeine | told caffeine (adjusted): b = %.2f, p = %s; n = %d participants, %d sessions\n",
+            attr(win_adj, "info")$caffeine_told_caffeine_b, fmt_p(attr(win_adj, "info")$caffeine_told_caffeine_p),
+            attr(win_adj, "info")$n_participants, attr(win_adj, "info")$n_sessions))
+write.csv(rbind(cbind(model = "Main model (Table 3)", win_unadj, attr(win_unadj, "info")),
+                cbind(model = "Main model + AIP", win_adj, attr(win_adj, "info"))),
+          file.path(OUT_DIR, "points_won_adjusted_for_AIP.csv"), row.names = FALSE)
+write.csv(data.frame(correlation = names(r_aip_win), r = unname(r_aip_win)),
+          file.path(OUT_DIR, "AIP_points_won_correlation.csv"), row.names = FALSE)
+
 
 # =============================================================================
 # STEP 5. FIGURES
@@ -912,6 +983,79 @@ fig_st <- (stroop_panel("RT", "Stroop RT interference\n(incongruent - congruent)
                                    "within: repeated-measures r.\nForced 5-back sessions with d' < 0 excluded."),
                   theme = theme(plot.caption = element_text(size = 7, hjust = 0)))
 ggsave(file.path(FIG_DIR, "figureS_stroop_vs_dprime.png"), fig_st, width = 7.2, height = 3.6, dpi = 400, device = PNG)
+
+# ---- Manuscript figures: violin plots in the style of the original figures ------
+# R re-implementation of the manuscript's Python figures (trondheim_figs.ipynb,
+# matplotlib/seaborn), drawn from the corrected data of the Tables 2-4 sample:
+# n = 80 (4092, without NFC, excluded); d' without the two sessions with d' < 0.
+# One figure per outcome, session 1 and session 2 side by side (each panel
+# 2.4 x 2.4 in, as in the notebook).
+#   x axis : what participants were told (Decaf | Caffeine)
+#   within each told group: left violin = decaf received (light brown),
+#                           right violin = caffeine received (dark brown)
+#   violins: kernel density cut at the data range (seaborn cut = 0), Scott's
+#            bandwidth (seaborn default), maximum width 0.5, grey outline
+#   white bar = median; white points = sessions (normal jitter, SD 0.02)
+#   AIP is plotted as in the notebook, i.e. the mean of the four indifference
+#   points (aveIP x 1.25; AIP_mean4 here).
+FONT_FAMILY <- local({ f <- unique(systemfonts::system_fonts()$family)
+  if ("Arial" %in% f) "Arial" else if ("Liberation Sans" %in% f) "Liberation Sans" else "sans" })
+MS_LIGHT <- "#D9C2A7"; MS_DARK <- "#A67B5B"; MS_EDGE <- "#5F5F5F"
+X_POS <- c(dd = 0.7, dc = 1.3, cd = 2.2, cc = 2.8)   # told-decaf/drink-decaf, told-decaf/drink-caffeine, ...
+
+ms_violin_panel <- function(d, y, ylab, ylim, ybreaks, title, show_ylab = TRUE, seed = 1) {
+  set.seed(seed)
+  grp <- list(dd = d[d$belief == "decaf"    & d$drug == "decaf", y],
+              dc = d[d$belief == "decaf"    & d$drug == "caffeine", y],
+              cd = d[d$belief == "caffeine" & d$drug == "decaf", y],
+              cc = d[d$belief == "caffeine" & d$drug == "caffeine", y])
+  grp  <- lapply(grp, function(v) v[!is.na(v)])
+  fill <- c(dd = MS_LIGHT, dc = MS_DARK, cd = MS_LIGHT, cc = MS_DARK)
+  xl <- c(0.35, 3.15)                                 # data x range
+  ox <- 0.07 * diff(xl); oy <- 0.07 * diff(ylim)      # seaborn despine(offset = 10)
+  p <- ggplot() + coord_cartesian(xlim = c(xl[1] - ox, xl[2]), ylim = c(ylim[1] - oy, ylim[2]),
+                                  expand = FALSE, clip = "off")
+  for (k in names(grp)) {
+    v <- grp[[k]]
+    if (length(v) < 2) next
+    pts <- data.frame(x = X_POS[[k]], y = v)
+    p <- p +
+      geom_violin(data = pts, aes(x = x, y = y), fill = fill[[k]], colour = MS_EDGE, linewidth = 0.45,
+                  width = 0.5, trim = TRUE, scale = "width", bw = sd(v) * length(v)^(-1/5)) +
+      annotate("segment", x = X_POS[[k]] - 0.15, xend = X_POS[[k]] + 0.15,
+               y = median(v), yend = median(v), colour = "white", linewidth = 0.95) +
+      geom_point(data = transform(pts, x = x + rnorm(length(v), 0, 0.02)), aes(x = x, y = y),
+                 colour = "white", alpha = 0.5, size = 1.9, stroke = 0)
+  }
+  p +   # offset axis lines, as seaborn's despine(offset = 10)
+    annotate("segment", x = xl[1] - ox, xend = xl[1] - ox, y = ylim[1], yend = ylim[2], linewidth = 0.4) +
+    annotate("segment", x = xl[1], xend = xl[2], y = ylim[1] - oy, yend = ylim[1] - oy, linewidth = 0.4) +
+    scale_x_continuous(breaks = c(1, 2.5), labels = c("Decaf", "Caffeine")) +
+    scale_y_continuous(breaks = ybreaks) +
+    labs(x = NULL, y = if (show_ylab) ylab else NULL, title = title) +
+    theme_classic(base_size = 10, base_family = FONT_FAMILY) +
+    theme(axis.line = element_blank(), axis.ticks = element_line(linewidth = 0.4, colour = "black"),
+          axis.text = element_text(colour = "black", size = 10), axis.title.y = element_text(size = 10),
+          plot.title = element_text(size = 10, hjust = 0.5), plot.margin = margin(6, 8, 6, 6))
+}
+
+d80 <- droplevels(subset(dat, !is.na(NFC_sum)))      # Tables 2-4 sample (n = 80)
+ms_figs <- list(
+  AIP    = list(y = "AIP_mean4",      ylab = "Average Indifference Point", ylim = c(-0.05, 2.15), br = 0:2,
+                file = "figure_manuscript_AIP.png"),
+  win    = list(y = "winAmountTotal", ylab = "Total Win Amount",          ylim = c(-2, 51),      br = seq(0, 50, 10),
+                file = "figure_manuscript_winamount.png"),
+  dprime = list(y = "dprime5",        ylab = "D-prime",                   ylim = c(-0.3, 8.7),   br = seq(0, 8, 2),
+                file = "figure_manuscript_dprime.png"))
+for (o in names(ms_figs)) {
+  s <- ms_figs[[o]]
+  p1 <- ms_violin_panel(subset(d80, session == "session1"), s$y, s$ylab, s$ylim, s$br, "Session 1", seed = 1)
+  p2 <- ms_violin_panel(subset(d80, session == "session2"), s$y, s$ylab, s$ylim, s$br, "Session 2",
+                        show_ylab = FALSE, seed = 2)
+  ggsave(file.path(FIG_DIR, s$file), p1 | p2, width = 4.8, height = 2.4, dpi = 600, device = PNG)
+}
+cat(sprintf("Manuscript violin figures: n = %d participants; sessions per figure: AIP %d, win %d, d' %d\n",
+            nlevels(d80$ID), sum(!is.na(d80$AIP_mean4)), sum(!is.na(d80$winAmountTotal)), sum(!is.na(d80$dprime5))))
 
 say("Done")
 cat("Tables written to", OUT_DIR, ":\n "); cat(list.files(OUT_DIR), sep = "\n ")
