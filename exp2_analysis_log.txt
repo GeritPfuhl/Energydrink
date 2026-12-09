@@ -1,0 +1,301 @@
+==============================================================================
+STEP 1  Reading raw Inquisit files
+==============================================================================
+Read 162 raw files from 81 participants.
+Re-labelled: 4311 -> 3411 
+
+==============================================================================
+STEP 2  Adding conditions, covariates, drink survey and NASA-TLX
+==============================================================================
+Sessions with condition data: 162 from 81 participants.
+Check against Inquisit summary values (max abs difference):
+  AIP 0.0e+00 | points won 0.0e+00 | forced 5-back d' 9.0e-08
+5351 coded from: survey 
+Stroop: 160 sessions matched; no Stroop data for: 3411
+HRV: identical recordings in both sessions (excluded): 6405, 6942 
+HRV: 111 sessions (HR) and 106 sessions (log RMSSD) matched to the analysis sample
+Analysis dataset: 162 sessions, 81 participants -> output/exp2_analysis_dataset.csv
+Forced 5-back d' < 0 (excluded from d' models): 3943 session2 3987 session1 
+
+==============================================================================
+STEP 3  Analysis samples
+==============================================================================
+All participants: 81 (sessions: 162)
+With NFC (models with NFC): 80 participants
+No NFC score: 4092 
+
+==============================================================================
+4.1  Manipulation check: drink-survey caffeine rating ~ drug * belief
+==============================================================================
+          term      b    SE  df      t     p
+     Intercept  2.119 0.395 161  5.364 0.000
+          Drug  1.644 0.573 161  2.868 0.005
+        Belief  4.328 0.573 161  7.551 0.000
+ Drug x belief -0.603 0.808 161 -0.746 0.457
+n = 81 participants, 161 sessions
+Mean rating by instruction (rows) and drink (columns):
+          drink
+told       decaf caffeine
+  decaf     2.12     3.76
+  caffeine  6.45     7.49
+
+==============================================================================
+4.2  Model selection by AICc (Tables S1-S3)
+==============================================================================
+
+Average indifference point (Table S1)
+ model                       terms  k  logLik    AICc delta_AICc weight
+     1 Drug, belief, drug x belief  6 -80.589 173.727     25.194  0.000
+     2                   + session  7 -74.578 163.893     15.359  0.000
+     3                       + NFC  8 -65.790 148.533      0.000  0.680
+     4         + habitual caffeine  9 -65.576 150.352      1.819  0.274
+     5                  + age, sex 11 -65.074 153.932      5.399  0.046
+ n_participants n_sessions
+             80        160
+             80        160
+             80        160
+             80        160
+             80        160
+
+Total points won (Table S2)
+ model                       terms  k   logLik     AICc delta_AICc weight
+     1 Drug, belief, drug x belief  6 -585.065 1182.680     17.161  0.000
+     2                   + session  7 -582.650 1180.036     14.518  0.000
+     3                       + NFC  8 -574.283 1165.519      0.000  0.542
+     4         + habitual caffeine  9 -573.458 1166.116      0.598  0.402
+     5                  + age, sex 11 -573.157 1170.098      4.579  0.055
+ n_participants n_sessions
+             80        160
+             80        160
+             80        160
+             80        160
+             80        160
+
+Forced 5-back d' (Table S3)
+ model                       terms  k   logLik    AICc delta_AICc weight
+     1 Drug, belief, drug x belief  6 -325.914 664.385      4.743  0.042
+     2                   + session  7 -322.448 659.642      0.000  0.452
+     3                       + NFC  8 -322.060 661.087      1.445  0.219
+     4         + habitual caffeine  9 -321.183 661.582      1.941  0.171
+     5                  + age, sex 11 -319.280 662.367      2.726  0.116
+ n_participants n_sessions
+             80        158
+             80        158
+             80        158
+             80        158
+             80        158
+
+==============================================================================
+4.3  Main models (Tables 2-4): y ~ drug * belief + session + NFC
+==============================================================================
+
+Table 2. Average indifference point (n = 80 participants, 160 sessions)
+          term      b    SE      df      t     p
+     Intercept -0.375 0.276  82.608 -1.360 0.178
+          Drug  0.231 0.088 137.894  2.642 0.009
+        Belief  0.031 0.087 137.716  0.359 0.720
+       Session  0.155 0.043  80.287  3.614 0.001
+           NFC  0.019 0.004  80.033  4.434 0.000
+ Drug x belief -0.171 0.152  93.334 -1.121 0.265
+Caffeine effect | told caffeine: b = 0.061, SE = 0.087, p = .489;  BF01 (drug x belief) = 6.77
+
+Table 3. Total points won (n = 80 participants, 160 sessions)
+          term      b    SE      df      t     p
+     Intercept  2.467 6.576  82.521  0.375 0.709
+          Drug  5.608 2.097 138.340  2.674 0.008
+        Belief  0.733 2.094 138.177  0.350 0.727
+       Session  2.326 1.037  80.124  2.243 0.028
+           NFC  0.446 0.103  79.876  4.319 0.000
+ Drug x belief -5.215 3.634  92.827 -1.435 0.155
+Caffeine effect | told caffeine: b = 0.393, SE = 2.093, p = .851;  BF01 (drug x belief) = 4.55
+
+Table 4. Forced 5-back d' (n = 80 participants, 158 sessions)
+          term      b    SE      df      t     p
+     Intercept  0.825 1.244  83.778  0.663 0.509
+          Drug  1.011 0.430 148.476  2.352 0.020
+        Belief  0.773 0.429 148.839  1.802 0.074
+       Session  0.672 0.250  79.553  2.686 0.009
+           NFC  0.017 0.019  79.647  0.882 0.380
+ Drug x belief -1.749 0.696  88.322 -2.514 0.014
+Caffeine effect | told caffeine: b = -0.738, SE = 0.429, p = .087;  BF01 (drug x belief) = 0.60
+
+==============================================================================
+4.4  Bayes factors (Table 5), BIC approximation
+==============================================================================
+                                 effect direction   AIP    win  dprime
+           Belief (incl. drug x belief)      BF01 39.01 11.676  6.9475
+                          Drug x belief      BF01  6.77  4.546  0.6032
+         Caffeine (incl. drug x belief)      BF10  2.36  0.854  0.1523
+   Belief (main effect, additive model)      BF01  5.76  2.568 11.5179
+ Caffeine (main effect, additive model)      BF10 16.00  3.881  0.0918
+
+==============================================================================
+4.5  Need for Cognition as moderator (n = 80)
+==============================================================================
+NFC median = 62.5 (high: 40, low: 40 participants)
+ outcome n_participants n_sessions NFC_b NFC_p drug_x_NFC_b drug_x_NFC_p
+     AIP             80        160 0.019  0.00       -0.006        0.227
+     win             80        160 0.446  0.00       -0.110        0.339
+  dprime             80        158 0.017  0.38       -0.025        0.371
+ drug_x_NFC_BF01 belief_x_NFC_b belief_x_NFC_p belief_x_NFC_BF01
+           6.077          0.002          0.692            11.688
+           7.989         -0.012          0.919            12.584
+           8.407         -0.041          0.137             4.131
+ drug_x_NFCsplit_p belief_x_NFCsplit_p
+             0.249               0.995
+             0.436               0.887
+             0.189               0.050
+
+==============================================================================
+4.6  Sensitivity analyses, S1 includes ID 4092, S2 excludes ID 3943, 
+	S3 ID 5351 conditions coded as in merged_data, S4 combination S1+S2, 
+	S5 combination of S1+S2+S3
+==============================================================================
+ outcome          term          main            S1            S2            S3
+     AIP          Drug   0.23 (.009)   0.25 (.008)   0.21 (.015)   0.24 (.008)
+     AIP        Belief   0.03 (.720)   0.05 (.595)   0.05 (.546)   0.04 (.681)
+     AIP Drug x belief  -0.17 (.265)  -0.21 (.200)  -0.17 (.262)  -0.17 (.266)
+     win          Drug   5.61 (.008)   6.25 (.006)   5.52 (.008)   5.69 (.007)
+     win        Belief   0.73 (.727)   1.37 (.541)   1.56 (.446)   0.81 (.699)
+     win Drug x belief  -5.21 (.155)  -6.31 (.114)  -6.02 (.099)  -5.21 (.155)
+  dprime          Drug   1.01 (.020)   1.06 (.014)   1.06 (.016)   1.01 (.020)
+  dprime        Belief   0.77 (.074)   0.82 (.056)   0.79 (.068)   0.77 (.073)
+  dprime Drug x belief  -1.75 (.014)  -1.83 (.009)  -1.81 (.011)  -1.75 (.014)
+            S4            S5
+   0.24 (.010)          <NA>
+   0.08 (.390)          <NA>
+  -0.22 (.183)          <NA>
+   6.31 (.004)          <NA>
+   2.35 (.279)          <NA>
+  -7.24 (.066)          <NA>
+   1.11 (.011)   0.92 (.042)
+   0.84 (.051)   0.58 (.195)
+  -1.90 (.008)  -1.46 (.046)
+
+==============================================================================
+4.7  Johnson-Neyman: caffeine effect across rated effort (Figure 5)
+==============================================================================
+                   sample        outcome n_sessions drug_x_effort_b
+        All 81 (Figure 5)            AIP        161          -0.017
+        All 81 (Figure 5) winAmountTotal        161          -0.509
+        All 81 (Figure 5)        dprime5        159          -0.071
+   n = 80 (4092 excluded)            AIP        159          -0.018
+   n = 80 (4092 excluded) winAmountTotal        159          -0.482
+   n = 80 (4092 excluded)        dprime5        157          -0.072
+ n = 80, NFC as covariate            AIP        159          -0.016
+ n = 80, NFC as covariate winAmountTotal        159          -0.451
+ n = 80, NFC as covariate        dprime5        157          -0.070
+ drug_x_effort_p jn_boundary caffeine_effect_significant_for_effort
+           0.127          18                            2.0 to 18.0
+           0.050        17.3                            2.0 to 17.2
+           0.269                             none in observed range
+           0.113        18.1                            2.0 to 18.0
+           0.065        17.2                            2.0 to 17.2
+           0.274                             none in observed range
+           0.147        18.2                            2.0 to 18.1
+           0.083        17.2                            2.0 to 17.2
+           0.282                             none in observed range
+ effect_median p_median effect_p90 p_p90
+         0.139    0.002      0.071 0.296
+         2.868    0.005      0.832 0.600
+         0.107    0.672     -0.179 0.647
+         0.142    0.002      0.071 0.302
+         2.795    0.007      0.867 0.585
+         0.101    0.690     -0.185 0.637
+         0.141    0.002      0.076 0.260
+         2.779    0.007      0.974 0.538
+         0.101    0.691     -0.181 0.646
+
+==============================================================================
+4.8  Told versus believed: within-person change scores
+==============================================================================
+ outcome n_participants intercept p_intercept slope p_slope
+     AIP             78     0.139       0.006 0.009   0.307
+     win             78     3.060       0.009 0.014   0.942
+  dprime             76     0.162       0.569 0.020   0.672
+
+==============================================================================
+4.9  Stroop: AICc model selection and preferred models
+==============================================================================
+
+Stroop RT interference: AICc table
+ model                       terms  k logLik    AICc delta_AICc weight
+     1 Drug, belief, drug x belief  6 46.949 -81.341      2.957  0.131
+     2                   + session  7 49.522 -84.298      0.000  0.577
+     3                       + NFC  8 49.583 -82.199      2.099  0.202
+     4         + habitual caffeine  9 49.784 -80.353      3.946  0.080
+     5                  + age, sex 11 49.989 -76.170      8.128  0.010
+ n_participants n_sessions
+             79        158
+             79        158
+             79        158
+             79        158
+             79        158
+Preferred model 2 (+ session): n = 80 participants, 160 sessions
+          term      b    SE      df      t     p
+     Intercept  0.181 0.030 158.139  6.102 0.000
+          Drug  0.056 0.040 159.313  1.423 0.157
+        Belief  0.049 0.040 159.651  1.244 0.215
+       Session -0.064 0.027  80.076 -2.382 0.020
+ Drug x belief -0.117 0.058  84.657 -2.020 0.047
+
+Stroop accuracy interference: AICc table
+ model                       terms  k  logLik     AICc delta_AICc weight
+     1 Drug, belief, drug x belief  6 216.118 -419.679      9.017  0.005
+     2                   + session  7 221.417 -428.088      0.608  0.329
+     3                       + NFC  8 222.831 -428.697      0.000  0.445
+     4         + habitual caffeine  9 223.107 -426.998      1.699  0.190
+     5                  + age, sex 11 223.581 -423.354      5.343  0.031
+ n_participants n_sessions
+             79        158
+             79        158
+             79        158
+             79        158
+             79        158
+Preferred model 3 (+ NFC): n = 79 participants, 158 sessions
+          term      b    SE      df      t     p
+     Intercept  0.100 0.035  85.758  2.841 0.006
+          Drug  0.008 0.013 156.884  0.578 0.564
+        Belief  0.010 0.013 157.294  0.748 0.455
+       Session -0.030 0.009  79.041 -3.374 0.001
+           NFC -0.001 0.001  78.931 -1.697 0.094
+ Drug x belief -0.029 0.020  83.839 -1.446 0.152
+
+
+==============================================================================
+4.10  Heart rate and HRV (exploratory)
+==============================================================================
+
+HR: 111 sessions, 60 participants
+            term      b    SE      df      t     p
+     (Intercept) 78.916 1.683 104.183 46.885 0.000
+          drug_n -3.296 1.220  51.171 -2.700 0.009
+        belief_n -0.026 1.205  50.435 -0.022 0.983
+ sessionsession2  1.128 1.210  50.727  0.932 0.356
+
+logRMSSD: 106 sessions, 58 participants
+            term      b    SE     df      t     p
+     (Intercept)  3.784 0.082 93.597 46.183 0.000
+          drug_n  0.099 0.054 48.683  1.828 0.074
+        belief_n -0.022 0.053 47.979 -0.417 0.678
+ sessionsession2 -0.042 0.054 48.314 -0.786 0.435
+
+Bayes factors:
+  outcome BF01_belief BF10_drug
+       HR      10.530     3.492
+ logRMSSD       9.405     0.540
+
+Paired caffeine - decaf:
+  outcome n_participants mean_diff CI_low CI_high      t df     p     dz
+       HR             50    -3.214 -5.589  -0.839 -2.720 49 0.009 -0.385
+ logRMSSD             47     0.092 -0.007   0.191  1.862 46 0.069  0.272
+
+Cardiac measure -> COG-ED outcome:
+ predictor outcome      b    SE     p n_sessions
+        HR     AIP -0.001 0.004 0.888        111
+        HR     win -0.072 0.093 0.443        111
+        HR  dprime -0.029 0.019 0.124        110
+  logRMSSD     AIP -0.023 0.084 0.783        106
+  logRMSSD     win  0.566 2.034 0.781        106
+  logRMSSD  dprime  0.096 0.394 0.808        105
+
